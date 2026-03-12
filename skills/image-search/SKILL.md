@@ -4,7 +4,7 @@ description: >
   Search for images on DuckDuckGo and download them to /tmp/. Use when the user
   asks to find, search, or download images, photos, or pictures.
 metadata:
-  version: "0.2.5"
+  version: "0.2.6"
 ---
 
 # Image Search
@@ -12,6 +12,10 @@ metadata:
 ## ⚠️ Always use the MCP tools — never use Python, wget, curl, or any other method
 
 **Only use `ddg_search_images` and `ddg_download_image`.** Do not use Python's `duckduckgo_search` package, do not use `wget`, do not use `curl`. If the MCP tools are not available, tell the user — do not fall back to other methods.
+
+## ⚠️ Never delegate image search to a subagent
+
+**Always call `ddg_search_images` and `ddg_download_image` yourself** — in the main session — before spawning any subagent. Subagents do not have access to MCP tools and will fail or fall back to browser scraping. Pass the resulting local file paths (e.g. `/tmp/ddg-images/foo.jpg`) as parameters to any subagent that needs them.
 
 ## Workflow
 
