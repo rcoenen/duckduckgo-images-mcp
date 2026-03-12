@@ -14,10 +14,22 @@ const server = new McpServer({
   version: '0.1.0',
 });
 
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function fetchWithRetry(url, opts, retries = 4) {
+  const delays = [2000, 5000, 10000, 20000];
+  for (let i = 0; i <= retries; i++) {
+    const res = await fetch(url, opts);
+    if (res.status !== 429 && res.status !== 403) return res;
+    if (i === retries) throw new Error(`DuckDuckGo rate limit — try again in a minute (HTTP ${res.status})`);
+    await sleep(delays[i]);
+  }
+}
+
 async function getDDGToken(query) {
-  const res = await fetch(
+  const res = await fetchWithRetry(
     `https://duckduckgo.com/?q=${encodeURIComponent(query)}&iax=images&ia=images`,
-    { headers: { 'User-Agent': 'Mozilla/5.0' } }
+    { headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36' } }
   );
   const html = await res.text();
   const match = html.match(/vqd=(['"])([\d-]+)\1/);
@@ -28,15 +40,22 @@ async function getDDGToken(query) {
 // ── search ───────────────────────────────────────────────────────────────
 server.tool(
   'ddg_search_images',
-  'Search DuckDuckGo for images. Returns a list of image URLs with titles.',
+  'Search DuckDuckGo for images. Returns a list of image URLs with titles and dimensions.',
   {
     query:  z.string().describe('Search query'),
     count:  z.number().optional().describe('Number of results to return (default: 10, max: 20)'),
   },
   async ({ query, count = 10 }) => {
     const vqd = await getDDGToken(query);
+    await sleep(1500); // small pause between token fetch and image request
     const url = `https://duckduckgo.com/i.js?l=us-en&o=json&q=${encodeURIComponent(query)}&vqd=${vqd}&f=,,,&p=1`;
-    const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0', 'Referer': 'https://duckduckgo.com/' } });
+    const res = await fetchWithRetry(url, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36',
+        'Referer': 'https://duckduckgo.com/',
+        'Accept': 'application/json',
+      }
+    });
     const data = await res.json();
     const results = (data.results ?? []).slice(0, Math.min(count, 20));
 

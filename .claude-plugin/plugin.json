@@ -1,6 +1,6 @@
 {
   "name": "duckduckgo-images",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Search and download images via DuckDuckGo",
   "author": {
     "name": "rcoenen"
