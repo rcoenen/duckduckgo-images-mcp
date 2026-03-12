@@ -3,6 +3,10 @@
     "duckduckgo-images": {
       "command": "node",
       "args": ["${CLAUDE_PLUGIN_ROOT}/mcp-server.mjs"]
+    },
+    "duckduckgo-images-http": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/http-server.mjs"]
     }
   }
 }

@@ -7,18 +7,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
-import { spawn } from 'child_process';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
 import { searchImages, downloadImage } from './ddg.mjs';
-
-// ── start HTTP sidecar ────────────────────────────────────────────────────
-const __dir = dirname(fileURLToPath(import.meta.url));
-const sidecar = spawn(process.execPath, [join(__dir, 'http-server.mjs')], {
-  detached: false,
-  stdio: 'ignore',
-});
-sidecar.unref();
 
 // ── MCP server ────────────────────────────────────────────────────────────
 const server = new McpServer({
