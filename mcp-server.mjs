@@ -85,6 +85,9 @@ server.tool(
     const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
     if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
 
+    const ct = res.headers.get('content-type') ?? '';
+    if (!ct.startsWith('image/')) throw new Error(`URL returned ${ct || 'unknown content-type'}, not an image — try a different URL`);
+
     await pipeline(res.body, createWriteStream(outPath));
 
     return { content: [{ type: 'text', text: `Downloaded to: ${outPath}` }] };

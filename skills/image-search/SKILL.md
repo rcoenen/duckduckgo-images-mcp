@@ -4,7 +4,7 @@ description: >
   Search for images on DuckDuckGo and download them to /tmp/. Use when the user
   asks to find, search, or download images, photos, or pictures.
 metadata:
-  version: "0.2.3"
+  version: "0.2.4"
 ---
 
 # Image Search
