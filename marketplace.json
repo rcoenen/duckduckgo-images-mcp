@@ -1,0 +1,24 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "duckduckgo-images",
+  "description": "DuckDuckGo Image Search — search and download images",
+  "metadata": {
+    "description": "Search DuckDuckGo for images and download them to /tmp/"
+  },
+  "owner": {
+    "name": "rcoenen",
+    "email": "shove-tank-malt@duck.com"
+  },
+  "plugins": [
+    {
+      "name": "duckduckgo-images",
+      "description": "Search and download images via DuckDuckGo",
+      "version": "0.1.0",
+      "author": {
+        "name": "rcoenen"
+      },
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}
