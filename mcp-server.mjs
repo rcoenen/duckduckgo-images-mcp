@@ -86,9 +86,29 @@ server.tool(
     if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
 
     const ct = res.headers.get('content-type') ?? '';
-    if (!ct.startsWith('image/')) throw new Error(`URL returned ${ct || 'unknown content-type'}, not an image — try a different URL`);
+    if (ct && !ct.startsWith('image/') && !ct.startsWith('application/octet-stream'))
+      throw new Error(`URL returned ${ct}, not an image — try a different URL`);
 
-    await pipeline(res.body, createWriteStream(outPath));
+    // Read first chunk to detect HTML disguised as an image
+    const reader = res.body.getReader();
+    const { value: firstChunk } = await reader.read();
+    if (!firstChunk || firstChunk.length === 0) throw new Error('Empty response from URL');
+    const prefix = Buffer.from(firstChunk).toString('utf8', 0, 64);
+    if (/^\s*<(!DOCTYPE|html)/i.test(prefix))
+      throw new Error('URL returned an HTML page, not an image — try a different URL');
+
+    // Stream the rest to disk (prepend the already-read first chunk)
+    await pipeline(
+      (async function* () {
+        yield firstChunk;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          yield value;
+        }
+      })(),
+      createWriteStream(outPath)
+    );
 
     return { content: [{ type: 'text', text: `Downloaded to: ${outPath}` }] };
   }

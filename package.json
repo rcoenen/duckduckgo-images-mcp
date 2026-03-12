@@ -1,6 +1,6 @@
 {
   "name": "duckduckgo-images",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "Search and download images via DuckDuckGo — MCP plugin for Claude Code / Cowork",
   "type": "module",
   "main": "mcp-server.mjs",
