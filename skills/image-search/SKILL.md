@@ -4,19 +4,21 @@ description: >
   Search for images on DuckDuckGo and download them to /tmp/. Use when the user
   asks to find, search, or download images, photos, or pictures.
 metadata:
-  version: "0.1.0"
+  version: "0.2.1"
 ---
 
 # Image Search
 
-Search DuckDuckGo for images and download them locally.
+## ⚠️ Always use the MCP tools — never use Python, wget, curl, or any other method
+
+**Only use `ddg_search_images` and `ddg_download_image`.** Do not use Python's `duckduckgo_search` package, do not use `wget`, do not use `curl`. If the MCP tools are not available, tell the user — do not fall back to other methods.
 
 ## Workflow
 
-1. **Search** — use `ddg_search_images` to find images matching the query
-2. **Pick** — show the user the results (title, URL, dimensions) and let them pick, or pick the best match automatically
-3. **Download** — use `ddg_download_image` to save the chosen image to `/tmp/ddg-images/`
-4. **Confirm** — tell the user the local path so they can use it
+1. **Search** — call `ddg_search_images` with the query
+2. **Pick** — choose the highest resolution result automatically, or show options to user
+3. **Download** — call `ddg_download_image` to save to `/tmp/ddg-images/`
+4. **Confirm** — report the local file path
 
 ## Tools
 
