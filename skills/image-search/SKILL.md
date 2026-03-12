@@ -4,7 +4,7 @@ description: >
   Search for images on DuckDuckGo and download them to /tmp/. Use when the user
   asks to find, search, or download images, photos, or pictures.
 metadata:
-  version: "0.2.7"
+  version: "0.2.8"
 ---
 
 # Image Search
@@ -19,17 +19,22 @@ metadata:
 
 ## Using image search inside a subagent
 
-If you are running inside a subagent and don't have the MCP tools, use the HTTP sidecar instead — it is started automatically when the plugin loads:
+If you are a subagent without MCP tools, use the HTTP sidecar on port 3456.
 
+**Step 1 — ensure the server is running** (start it if not):
 ```bash
-# Search
-curl "http://127.0.0.1:3456/search?q=tacos&count=5"
-
-# Download
-curl "http://127.0.0.1:3456/download?url=https%3A%2F%2F...&filename=tacos.jpg"
+curl -s --max-time 2 http://127.0.0.1:3456/search?q=test > /dev/null 2>&1 || \
+  (find /tmp ~/.local-plugins -name "http-server.mjs" 2>/dev/null | head -1 | xargs -I{} sh -c 'cd "$(dirname "{}")" && [ ! -d node_modules ] && npm install --production --silent; node "{}" &' && sleep 2)
 ```
 
-Both return JSON. Download returns `{ "path": "/tmp/ddg-images/tacos.jpg" }`.
+**Step 2 — search and download:**
+```bash
+# Search — returns JSON array
+curl -s "http://127.0.0.1:3456/search?q=stroopwafel&count=5"
+
+# Download — returns { "path": "/tmp/ddg-images/stroopwafel.jpg" }
+curl -s "http://127.0.0.1:3456/download?url=https%3A%2F%2Fexample.com%2Fimg.jpg&filename=stroopwafel.jpg"
+```
 
 ## Workflow
 
